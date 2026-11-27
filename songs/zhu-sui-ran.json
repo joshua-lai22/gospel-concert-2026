@@ -34,6 +34,23 @@
    "to": 41
   }
  ],
+ "staves": [
+  {
+   "clef": "treble",
+   "parts": [
+    "S",
+    "A"
+   ]
+  },
+  {
+   "clef": "bass",
+   "parts": [
+    "T",
+    "B"
+   ],
+   "lyrics": false
+  }
+ ],
  "layout": {
   "systems": [
    [

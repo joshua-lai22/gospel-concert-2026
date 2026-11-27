@@ -4,7 +4,14 @@
   {
    "id": "zhu-sui-ran",
    "title": "主雖然",
+   "sub": "His Small Voice・四部合唱・降 D 大調",
    "file": "zhu-sui-ran.json"
+  },
+  {
+   "id": "o-holy-night",
+   "title": "聖善夜",
+   "sub": "O Holy Night・獨唱＋三部和聲・A 大調",
+   "file": "o-holy-night.json"
   }
  ]
 }

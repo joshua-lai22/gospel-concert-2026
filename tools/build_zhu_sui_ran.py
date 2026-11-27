@@ -123,6 +123,7 @@ song={
    {"name":"第二段 獨唱＋Oo","from":17,"to":24},
    {"name":"第三段 合唱","from":25,"to":32},
    {"name":"第四段 結尾","from":33,"to":41}],
+ "staves":[{"clef":"treble","parts":["S","A"]},{"clef":"bass","parts":["T","B"],"lyrics":False}],
  "layout":{"systems":[[0,4],[5,8],[9,12],[13,[16,3]],[[16,3],20],[21,24],[25,28],[29,32],[33,36],[37,41]],"pages":[5,5],"firstPage":28},
  "fermatas":[
    {"measure":16,"beat":0,"beats":3,"stretch":1.5},
