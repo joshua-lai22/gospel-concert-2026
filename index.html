@@ -331,7 +331,7 @@ function start(){
     lead=n*spb();
   }
   S.anchor=t+lead; S.countUntil=S.anchor; S.rangeStartW=w; S.playing=true;
-  S.timer=setInterval(schedule,25); schedule(); uiPlay(); requestWake(); requestAnimationFrame(frame);
+  lastSys=-1; S.timer=setInterval(schedule,25); schedule(); uiPlay(); requestWake(); requestAnimationFrame(frame);
 }
 function stop(toStart){
   const w=S.playing?nowW():S.posW; S.playing=false; clearInterval(S.timer); hush(); S.pending=null;
