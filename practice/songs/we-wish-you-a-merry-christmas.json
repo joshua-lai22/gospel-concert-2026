@@ -1,0 +1,192 @@
+{
+ "id": "we-wish-you-a-merry-christmas",
+ "title": "We Wish You a Merry Christmas",
+ "subtitle": "",
+ "credits": "Trad. West Country｜arr. Arthur Sydney Warrell",
+ "key": "G",
+ "mode": "major",
+ "time": [
+  3,
+  4
+ ],
+ "tempo": 130,
+ "tempoText": "",
+ "pickupBeats": 1,
+ "order": [
+  [
+   0,
+   16
+  ],
+  [
+   0,
+   [
+    8,
+    2
+   ]
+  ]
+ ],
+ "marks": [
+  {
+   "measure": 8,
+   "text": "Fine",
+   "at": "end"
+  },
+  {
+   "measure": 16,
+   "text": "D.C. al Fine",
+   "at": "end"
+  }
+ ],
+ "sections": [
+  {
+   "name": "主歌",
+   "from": 1,
+   "to": 8
+  },
+  {
+   "name": "Good tidings",
+   "from": 9,
+   "to": 16
+  }
+ ],
+ "staves": [
+  {
+   "clef": "treble",
+   "parts": [
+    "S",
+    "A"
+   ]
+  },
+  {
+   "clef": "bass",
+   "parts": [
+    "T",
+    "B"
+   ],
+   "lyrics": false
+  }
+ ],
+ "layout": {
+  "systems": [
+   [
+    0,
+    4
+   ],
+   [
+    5,
+    9
+   ],
+   [
+    10,
+    16
+   ]
+  ],
+  "pages": [
+   3
+  ],
+  "firstPage": 1
+ },
+ "parts": [
+  {
+   "id": "S",
+   "name": "女高音",
+   "short": "S",
+   "voice": "female",
+   "measures": [
+    "D4/4:We|O|And_we|It's_a",
+    "G4/4:wish|bring|won't|sea- G4/8:you|us|go|son A4/8:a|a|un- G4/8:mer-|fig-|til|for F#4/8:ry|gy|we've",
+    "E4/4:Christ-|pud-|got|mu- C4/4:mas.|ding.|some.|sic. E4/4:We|O|And_we|It's_a",
+    "A4/4:wish|bring|won't|sea- A4/8:you|us|go|son B4/8:a|a|un- A4/8:mer-|fig-|til|for G4/8:ry|gy|we've",
+    "F#4/4:Christ-|pud-|got|mu- D4/4:mas.|ding.|some.|sic. D4/4:We|O|And_we|It's_a",
+    "B4/4:wish|bring|won't|sea- B4/8:you|us|go|son C5/8:a|a|un- B4/8:mer-|fig-|til|for A4/8:ry|gy|we've",
+    "G4/4:Christ-|pud-|got|mu- E4/4:mas|ding|some|sic D4/8:And|And|So|And D4/8:a|||a",
+    "E4/4:hap-|bring|bring|time A4/4:py|it|some|of F#4/4:New|right|out|good",
+    "G4/2:Year!|here.|here.|Cheer. D4/4:Good",
+    "G4/4:tid- G4/4:ings G4/4:we",
+    "F#4/2:bring F#4/4:to",
+    "G4/4:you F#4/4:and E4/4:your",
+    "D4/2:kin. A4/4:Good",
+    "B4/4:tid- A4/4:ings G4/4:for",
+    "D5/4:Christ- D4/4:mas D4/8:and D4/8:a",
+    "E4/4:hap- A4/4:py F#4/4:New",
+    "G4/2:Year!"
+   ]
+  },
+  {
+   "id": "A",
+   "name": "女低音",
+   "short": "A",
+   "voice": "female",
+   "measures": [
+    "A3/4",
+    "D4/4 D4/8 D4/8 D4/8 D4/8",
+    "C4/4 G3/4 D4/4",
+    "E4/4 E4/8 E4/8 E4/8 E4/8",
+    "D4/4 A3/4 C4/4",
+    "F#4/4 F#4/8 F#4/8 F#4/8 F#4/8",
+    "E4/4 B3/4 B3/8 B3/8",
+    "C4/4 F#4/4 D4/8 C4/8",
+    "D4/2 C4/4",
+    "D4/4 D4/4 D4/4",
+    "D4/2 D4/4",
+    "E4/4 D4/4 C#4/4",
+    "A3/2 F#4/4",
+    "G4/4 F#4/4 D4/4",
+    "F#4/4 A3/4 B3/8 B3/8",
+    "C4/4 F#4/4 C4/4",
+    "D4/2"
+   ]
+  },
+  {
+   "id": "T",
+   "name": "男高音",
+   "short": "T",
+   "voice": "male",
+   "measures": [
+    "F#3/4",
+    "B3/4 B3/8 C4/8 B3/8 B3/8",
+    "G3/4 E3/4 G#3/4",
+    "C#4/4 C#4/8 C#4/8 C#4/8 C#4/8",
+    "A3/4 F#3/4 A3/4",
+    "B3/4 B3/8 C4/8 B3/8 B3/8",
+    "B3/4 G3/4 D3/8 D3/8",
+    "G3/4 C4/4 A3/4",
+    "B3/2 A3/4",
+    "B3/4 B3/4 B3/4",
+    "A3/2 A3/4",
+    "B3/4 A3/4 A3/4",
+    "F#3/2 C4/4",
+    "D4/4 D4/4 B3/4",
+    "A3/4 F#3/4 D3/8 D3/8",
+    "G3/4 C4/4 A3/4",
+    "B3/2"
+   ]
+  },
+  {
+   "id": "B",
+   "name": "男低音",
+   "short": "B",
+   "voice": "male",
+   "measures": [
+    "D3/4",
+    "G3/4 G3/8 G3/8 G3/8 G3/8",
+    "C3/4 C3/4 B2/4",
+    "G3/4 G3/8 G3/8 G3/8 A3/8",
+    "D3/4 D3/4 F#3/4",
+    "D#3/4 D#3/8 D#3/8 D#3/8 D#3/8",
+    "E3/4 E3/4 G2/8 G2/8",
+    "C3/4 D3/4 D3/4",
+    "G2/2 F#3/4",
+    "G3/4 G3/4 G3/4",
+    "D3/2 D3/4",
+    "E3/4 D3/4 A2/4",
+    "D3/2 D3/4",
+    "G3/4 F#3/4 G3/4",
+    "F#3/4 D3/4 G2/8 G2/8",
+    "C3/4 D3/4 D3/4",
+    "G2/2"
+   ]
+  }
+ ],
+ "notes": "照譜上的 D.C. al Fine：唱到最後回到開頭，唱到 Fine 結束。主歌四段歌詞，播放一次是一段。"
+}

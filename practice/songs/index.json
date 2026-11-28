@@ -1,6 +1,30 @@
 {
- "site": "2026 福音音樂會・詩歌學唱",
+ "site": "2026 福音音樂會歌譜專輯",
  "songs": [
+  {
+   "id": "joy-to-the-world",
+   "title": "普世歡騰",
+   "sub": "Joy to the World・四部合唱・D 大調",
+   "file": "joy-to-the-world.json"
+  },
+  {
+   "id": "lets-proclaim",
+   "title": "一同齊聲宣揚",
+   "sub": "Let's Proclaim・單旋律・A 大調",
+   "file": "lets-proclaim.json"
+  },
+  {
+   "id": "o-come-all-ye-faithful",
+   "title": "齊來崇拜歌",
+   "sub": "O Come, All Ye Faithful・四部合唱・G 大調",
+   "file": "o-come-all-ye-faithful.json"
+  },
+  {
+   "id": "o-holy-night",
+   "title": "聖善夜",
+   "sub": "O Holy Night・獨唱＋三部和聲・A 大調",
+   "file": "o-holy-night.json"
+  },
   {
    "id": "zhu-sui-ran",
    "title": "主雖然",
@@ -8,10 +32,22 @@
    "file": "zhu-sui-ran.json"
   },
   {
-   "id": "o-holy-night",
-   "title": "聖善夜",
-   "sub": "O Holy Night・獨唱＋三部和聲・A 大調",
-   "file": "o-holy-night.json"
+   "id": "zui-hao-de-mei-shi",
+   "title": "最好的美事",
+   "sub": "單旋律・C 大調",
+   "file": "zui-hao-de-mei-shi.json"
+  },
+  {
+   "id": "i-really-love-to-be-with-you",
+   "title": "好喜歡與你在一起",
+   "sub": "I Really Love To Be With You・主旋律＋兩部和聲・降 B 大調",
+   "file": "i-really-love-to-be-with-you.json"
+  },
+  {
+   "id": "we-wish-you-a-merry-christmas",
+   "title": "We Wish You a Merry Christmas",
+   "sub": "四部合唱・G 大調",
+   "file": "we-wish-you-a-merry-christmas.json"
   }
  ]
 }

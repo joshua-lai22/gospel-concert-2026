@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>詩歌學唱工具</title>
+<meta name="robots" content="noindex,nofollow">
+<title>歌譜專輯</title>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -116,7 +117,8 @@ footer{font-size:12px;color:var(--muted)}
 <!-- 首頁：歌單 -->
 <div class="wrap home" id="home" hidden>
   <header>
-    <h1 id="siteName">詩歌學唱工具</h1>
+    <a href="../" style="font-size:14px;color:var(--accent);text-decoration:none">‹ 回首頁</a>
+    <h1 id="siteName">歌譜專輯</h1>
     <p class="credits">點一首歌開始練唱。長按歌名（或拖右邊的 ≡）可以上下調整順序，順序只記在這支手機。</p>
   </header>
   <ol class="songs" id="songList"></ol>
@@ -241,32 +243,40 @@ function parseSong(raw){
     return Object.assign({},p,{toks,mtoks});
   });
   song.sTotal=song.sStart[nMeas-1]+song.sLen[nMeas-1];
-  // 播放順序（把反覆攤開）
-  song.reps=(raw.repeats||[]).map(r=>({a:r.from-off,z:r.to-off}));
-  const seen=new Array(nMeas).fill(0), done=new Set(); song.meas=[]; let i=0,t=0;
-  while(i<nMeas){ song.meas.push({mi:i,pass:seen[i],start:t,len:song.sLen[i]}); t+=song.sLen[i]; seen[i]++; const r=song.reps.find(r=>r.z===i&&!done.has(r)); if(r){done.add(r);i=r.a}else i++ }
+  // 播放順序：一段一段（通常一段＝一小節；D.C. al Fine 這類可精確到拍）。有 order 就照它，沒有就把 repeats 攤開
+  song.reps=(raw.repeats||[]).map(r=>({a:r.from==null?-1:r.from-off,z:r.to-off}));
+  const segs=[];
+  if(raw.order){ const P=(v,end)=>Array.isArray(v)?[v[0]-off,v[1]]:[v-off,end?null:0];
+    raw.order.forEach(([a,z])=>{ const [am,ab]=P(a,false),[zm,zb]=P(z,true); for(let mi=am;mi<=zm;mi++){ const o=mi===am?ab:0, e=mi===zm&&zb!=null?zb:song.sLen[mi]; if(e-o>1e-6) segs.push({mi,off0:o,len:e-o}) } }) }
+  else { const done=new Set(); let i=0; while(i<nMeas){ segs.push({mi:i,off0:0,len:song.sLen[i]}); const r=song.reps.find(r=>r.z===i&&!done.has(r)); if(r){done.add(r);i=Math.max(0,r.a)}else i++ } }
+  const seen=new Array(nMeas).fill(0); let t=0; song.meas=segs.map(g=>{const m={mi:g.mi,off0:g.off0,len:g.len,pass:seen[g.mi],start:t}; if(g.off0<1e-6) seen[g.mi]++; t+=g.len; return m});
   song.total=t; song.measStart=song.meas.map(m=>m.start); song.measLen=song.meas.map(m=>m.len);
   song.kAt=tb=>{let k=song.meas.length-1; while(k>0&&song.meas[k].start>tb+1e-6) k--; return k};
   song.kFirst=mi=>song.meas.findIndex(m=>m.mi===mi);
-  song.toScore=tb=>{const m=song.meas[song.kAt(tb)];return Math.min(song.sStart[m.mi]+(tb-m.start),song.sStart[m.mi]+song.sLen[m.mi])};
-  song.fromScore=(sb,near)=>{let mi=nMeas-1;while(mi>0&&song.sStart[mi]>sb+1e-6)mi--;let best=null;song.meas.forEach(m=>{if(m.mi!==mi)return;const tb=m.start+(sb-song.sStart[mi]);if(best==null||Math.abs(tb-near)<Math.abs(best-near))best=tb});return best??0};
+  song.toScore=tb=>{const m=song.meas[song.kAt(tb)];return song.sStart[m.mi]+m.off0+Math.min(Math.max(tb-m.start,0),m.len)};
+  song.fromScore=(sb,near)=>{let mi=nMeas-1;while(mi>0&&song.sStart[mi]>sb+1e-6)mi--;const lb=sb-song.sStart[mi];let best=null;song.meas.forEach(m=>{if(m.mi!==mi||lb<m.off0-1e-6||lb>m.off0+m.len+1e-6)return;const tb=m.start+(lb-m.off0);if(best==null||Math.abs(tb-near)<Math.abs(best-near))best=tb});
+    if(best==null){ // 這個位置不在播放順序裡（例如前奏）：跳到之後最近會唱到的地方
+      let k=song.meas.findIndex(m=>song.sStart[m.mi]+m.off0>=sb-1e-6); best=k<0?0:song.meas[k].start }
+    return best};
   song.measLabel=k=>{const m=song.meas[k];return (m.mi===0&&song.pickup?"弱起拍":String(m.mi+off))+(m.pass?"（第 "+(m.pass+1)+" 次）":"")};
   for(const p of song.parts){ const notes=[]; let open=null;
-    song.meas.forEach(m=>{ for(const T of p.mtoks[m.mi]){ const silent=T.rest||(T.pass2&&m.pass===0); if(silent){open=null;continue}
-        const P=(m.pass===0&&T.alt)?T.alt:T, b=m.start+(T.b-song.sStart[m.mi]);
+    song.meas.forEach(m=>{ for(const T of p.mtoks[m.mi]){ const lb=T.b-song.sStart[m.mi]; if(lb<m.off0-1e-6||lb>=m.off0+m.len-1e-6) continue;
+        const silent=T.rest||(T.pass2&&m.pass===0); if(silent){open=null;continue}
+        const P=(m.pass===0&&T.alt)?T.alt:T, b=m.start+(lb-m.off0);
         if(open&&open.midi===P.midi) open.d+=T.d; else{open={b,d:T.d,midi:P.midi,step:P.step,part:T.part};notes.push(open)}
         if(!T.tie) open=null } });
     p.notes=notes }
-  song.sections=(raw.sections&&raw.sections.length?raw.sections:[]).map(x=>({name:x.name,from:song.kFirst(x.from-off),to:song.kFirst(x.to-off)}));
+  song.sections=(raw.sections&&raw.sections.length?raw.sections:[]).map(x=>({name:x.name,from:song.kFirst(x.from-off),to:song.kFirst(x.to-off)})).filter(x=>x.from>=0&&x.to>=x.from);
+  song.voltas=(raw.voltas||[]).map(v=>({a:v.from-off,z:v.to-off,label:v.label})); song.marks=(raw.marks||[]).map(v=>({mi:v.measure-off,text:v.text,end:v.at==="end"}));
   // 延長記號：把拍子「拉長」
   song.sFerm=(raw.fermatas||[]).map(f=>({s:song.sStart[f.measure-off]+f.beat,len:f.beats}));
-  song.ferm=[]; (raw.fermatas||[]).forEach(f=>song.meas.forEach(m=>{if(m.mi===f.measure-off)song.ferm.push({s:m.start+f.beat,len:f.beats,k:f.stretch-1})})); song.ferm.sort((a,b)=>a.s-b.s);
+  song.ferm=[]; (raw.fermatas||[]).forEach(f=>song.meas.forEach(m=>{if(m.mi===f.measure-off&&f.beat>=m.off0-1e-6&&f.beat<m.off0+m.len-1e-6)song.ferm.push({s:m.start+f.beat-m.off0,len:Math.min(f.beats,m.off0+m.len-f.beat),k:f.stretch-1})})); song.ferm.sort((a,b)=>a.s-b.s);
   song.warp=b=>{let w=b;for(const f of song.ferm) w+=Math.min(Math.max(b-f.s,0),f.len)*f.k;return w};
   song.unwarp=w=>{let acc=0;for(const f of song.ferm){const ws=f.s+acc; if(w<=ws) break; const span=f.len*(1+f.k); if(w<ws+span) return f.s+(w-ws)/(1+f.k); acc+=f.len*f.k} return w-acc};
   for(const p of song.parts) for(const n of p.notes){n.ws=song.warp(n.b);n.we=song.warp(n.b+n.d)}
-  song.clicks=[]; song.meas.forEach((m,k)=>{for(let j=0;j*song.pulse<m.len-1e-6;j++) song.clicks.push({w:song.warp(m.start+j*song.pulse),acc:j===0&&!(k===0&&song.pickup)})});
+  song.clicks=[]; song.meas.forEach((m,k)=>{for(let j=0;j*song.pulse<m.off0+m.len-1e-6;j++){const pb=j*song.pulse; if(pb<m.off0-1e-6) continue; song.clicks.push({w:song.warp(m.start+pb-m.off0),acc:j===0&&!(m.mi===0&&song.pickup)})}});
   song.totalW=song.warp(song.total);
-  song.firstMeas=song.pickup?1:0; song.lastMeas=song.meas.length-1;
+  song.firstMeas=(song.pickup&&song.meas[0].mi===0&&song.meas.length>1)?1:0; song.lastMeas=song.meas.length-1;
   // 譜表配置：哪幾個聲部寫在哪一行
   const idx=id=>{const k=song.parts.findIndex(p=>p.id===id); if(k<0) throw new Error("staves 裡的聲部代號找不到："+id); return k};
   const mkStaves=list=>list.map(st=>({clef:st.clef||"treble",parts:st.parts.map(idx),lyrics:st.lyrics!==false}));
@@ -443,7 +453,9 @@ function renderScore(host,opts){
   // 先算每一行的高度
   const TOP=(opts.header?54:30), geo=[]; let y=TOP;
   for(let si=sFrom;si<=sTo;si++){ const sys=s.systems[si]; if(!opts.header&&si>sFrom&&s.pages.some(p=>p.from===si&&p.no)) y+=34;
-    const sts=sys.staves.map(st=>{const two=st.parts.length>1, hasLyr=st.lyrics&&s.parts[st.parts[0]].toks.some(t=>t.lyric&&t.b>=sys.b0-1e-6&&t.b<sys.b1-1e-6); const o={st,two,hasLyr,y}; y+=hasLyr?(two?172:150):(two?132:112); return o});
+    const hasTop=si>=0&&(s.voltas.length||s.marks.length)&&s.sStart.some((ms,mi)=>ms<sys.b1-1e-6&&ms+s.sLen[mi]>sys.b0+1e-6&&(s.voltas.some(v=>mi>=v.a&&mi<=v.z)||s.marks.some(v=>v.mi===mi))); if(hasTop) y+=26;
+    const sts=sys.staves.map(st=>{const two=st.parts.length>1; let nl=0; if(st.lyrics) for(const t of s.parts[st.parts[0]].toks) if(t.lyric&&t.b>=sys.b0-1e-6&&t.b<sys.b1-1e-6) nl=Math.max(nl,t.lyric.split("|").length);
+      const hasLyr=nl>0, o={st,two,hasLyr,nl,y}; y+=(hasLyr?(two?172:150):(two?132:112))+Math.max(0,nl-1)*21; return o});
     y+=28; geo.push({si,sys,sts}) }
   const H=y+6;
   const renderer=new VF.Renderer(host,VF.Renderer.Backends.SVG); renderer.resize(SW,H);
@@ -459,18 +471,22 @@ function renderScore(host,opts){
     // 這一行分成幾格（通常一格一小節；弱起拍被切到下一行時，一小節會分兩格）
     const cells=[]; s.sStart.forEach((ms,mi)=>{const a=Math.max(ms,sys.b0),z=Math.min(ms+s.sLen[mi],sys.b1); if(z-a>1e-6) cells.push({mi,b0:a,b1:z,endsMeasure:Math.abs(z-ms-s.sLen[mi])<1e-6,startsMeasure:Math.abs(a-ms)<1e-6})});
     const inSys=new Set(); sts.forEach(o=>o.st.parts.forEach(pi=>inSys.add(pi)));
-    for(const cell of cells){ cell.toks=s.parts.map((p,pi)=>inSys.has(pi)?p.toks.filter(t=>t.b>=cell.b0-1e-6&&t.b<cell.b1-1e-6):[]); const on=new Set(); cell.toks.forEach(a=>a.forEach(t=>on.add(Math.round(t.b*24)))); cell.wt=1.3+on.size }
+    const lyrW=t=>{let w=0;for(const v of t.lyric.split("|")){let u=0;for(const ch of v)u+=ch.charCodeAt(0)>0x2e7f?1:.5;w=Math.max(w,u)}return w};
+    for(const cell of cells){ cell.toks=s.parts.map((p,pi)=>inSys.has(pi)?p.toks.filter(t=>t.b>=cell.b0-1e-6&&t.b<cell.b1-1e-6):[]); const on=new Map(); cell.toks.forEach(a=>a.forEach(t=>{const k=Math.round(t.b*24);on.set(k,Math.max(on.get(k)||1,t.lyric?.55+lyrW(t)*.5:1))})); cell.wt=1.3; on.forEach(v=>cell.wt+=v) }
     const lead=46+fifths*11+(si===0?26:0), x0=14, avail=SW-28-lead, sumW=cells.reduce((a,c2)=>a+c2.wt,0), anchors=[]; let x=x0;
     cells.forEach((cell,ci)=>{
       const w=avail*cell.wt/sumW+(ci===0?lead:0);
       const lastOfSong=Math.abs(cell.b1-s.sTotal)<1e-6, repA=cell.startsMeasure&&s.reps.some(r=>r.a===cell.mi), repZ=cell.endsMeasure&&s.reps.some(r=>r.z===cell.mi);
-      const st=sts.map(o=>{const sv=new VF.Stave(x,o.y,w);
+      const vol=s.voltas.find(v=>cell.mi>=v.a&&cell.mi<=v.z);
+      const st=sts.map((o,k0)=>{const sv=new VF.Stave(x,o.y,w);
+        if(k0===0&&vol){ const first=cell.mi===vol.a&&cell.startsMeasure, last=cell.mi===vol.z&&cell.endsMeasure; try{sv.setVoltaType(first&&last?VF.Volta.type.BEGIN_END:first?VF.Volta.type.BEGIN:last?VF.Volta.type.END:VF.Volta.type.MID,first?vol.label:"",-4)}catch(e){} }
         if(ci===0){ if(o.st.clef==="treble8") sv.addClef("treble","default","8vb"); else sv.addClef(o.st.clef); sv.addKeySignature(keyName); if(si===0) sv.addTimeSignature(s.time.join("/")) }
         sv.setBegBarType(repA?VF.Barline.type.REPEAT_BEGIN:ci===0?VF.Barline.type.SINGLE:VF.Barline.type.NONE);
         sv.setEndBarType(repZ?VF.Barline.type.REPEAT_END:lastOfSong?VF.Barline.type.END:!cell.endsMeasure?VF.Barline.type.DOUBLE:VF.Barline.type.SINGLE); return sv});
       const nsx=Math.max(...st.map(sv=>sv.getNoteStartX())); st.forEach(sv=>{sv.setNoteStartX(nsx);sv.setContext(c).draw()});
       if(ci===0&&st.length>1){ new VF.StaveConnector(st[0],st[st.length-1]).setType(VF.StaveConnector.type.SINGLE_LEFT).setContext(c).draw(); new VF.StaveConnector(st[0],st[st.length-1]).setType(VF.StaveConnector.type.BRACKET).setContext(c).draw() }
       if(cell.startsMeasure&&!(cell.mi===0&&s.pickup)) text(String(cell.mi+s.off),x+(ci===0?10:3),sts[0].y+26,12,null,null,pal.muted);
+      for(const mk of s.marks) if(mk.mi===cell.mi&&(mk.end?cell.endsMeasure:cell.startsMeasure)) text(mk.text,mk.end?x+w-4:Math.max(x+4,nsx-2),sts[0].y+(vol?-6:10),14,"700",mk.end?"end":null);
       const voices=[], beams=[], tuplets=[];
       sts.forEach((o,k)=>o.st.parts.forEach((pi,vi)=>{
         const two=o.two, up=vi===0, clef=o.st.clef==="bass"?"bass":"treble", shift=o.st.clef==="treble8"?-1:0, col=cols[pi], notes=[];
@@ -503,14 +519,14 @@ function renderScore(host,opts){
       // 游標用的對位點、歌詞
       sts.forEach(o=>o.st.parts.forEach((pi,vi)=>cell.toks[pi].forEach(t=>{const q=objOf.get(t); let ax; try{ax=q.n.getAbsoluteX()}catch(e){return} anchors.push({b:t.b,x:ax+6});
         try{const el=q.n.getSVGElement&&q.n.getSVGElement(); if(el) out.partEls[pi].push(el)}catch(e){}
-        if(vi===0&&o.hasLyr&&t.lyric){const e=text(t.lyric,ax+6,o.y+(o.two?152:132),t.lyric.length>1?14:17,"500","middle");e.setAttribute("stroke",pal.card);e.setAttribute("stroke-width",5);e.setAttribute("paint-order","stroke");e.setAttribute("stroke-linejoin","round")} })));
+        if(vi===0&&o.hasLyr&&t.lyric) t.lyric.split("|").forEach((ly,li)=>{ if(!ly) return; ly=ly.replace(/_/g," "); const cjk=ly.charCodeAt(0)>0x2e7f; const e=text(ly,ax+6,o.y+(o.two?152:132)+li*21,cjk?(ly.length>1?14:17):13.5,"500","middle");e.setAttribute("stroke",pal.card);e.setAttribute("stroke-width",4);e.setAttribute("paint-order","stroke");e.setAttribute("stroke-linejoin","round")}) })));
       beams.forEach(q=>{try{const el=q.b.getSVGElement&&q.b.getSVGElement(); if(el) out.partEls[q.pi].push(el)}catch(e){}});
       anchors.push({b:cell.b1,x:x+w-2}); if(ci===0) anchors.push({b:cell.b0-1e-4,x:nsx});
       x+=w;
     });
     anchors.sort((a,b)=>a.b-b.b||a.x-b.x); const uniq=[]; for(const a of anchors){const l=uniq[uniq.length-1]; if(l&&Math.abs(l.b-a.b)<1e-6){l.x=Math.min(l.x,a.x)} else uniq.push({b:a.b,x:a.x})}
     for(let i=1;i<uniq.length;i++) if(uniq[i].x<uniq[i-1].x) uniq[i].x=uniq[i-1].x;
-    out.sys.push({b0:sys.b0,b1:sys.b1,y0:sts[0].y+20,y1:sts[sts.length-1].y+118,anchors:uniq});
+    const lastSt=sts[sts.length-1]; out.sys.push({b0:sys.b0,b1:sys.b1,y0:sts[0].y+20,y1:lastSt.y+(lastSt.hasLyr?(lastSt.two?160:140)+(lastSt.nl-1)*21:118),anchors:uniq});
   });
   // 連結線
   s.parts.forEach((p,pi)=>{ for(let i=0;i<p.toks.length-1;i++){ const a=p.toks[i]; if(!a.tie||a.rest) continue; const A=objOf.get(a),B=objOf.get(p.toks[i+1]); if(!A&&!B) continue;
@@ -552,7 +568,7 @@ function build(song){
   S.song=song; S.transpose=0; S.bpm=song.tempo||72; S.posW=0; S.on=song.parts.map(()=>true);
   S.sound=store.get("sound","piano"); S.zoom=store.get("zoom",window.innerWidth<600);
   S.rangeA=song.firstMeas; S.rangeB=song.lastMeas; S.loop=false;
-  document.title=song.title+"｜詩歌學唱工具";
+  document.title=song.title+"｜歌譜專輯";
   $("title").innerHTML=""; $("title").append(song.title); if(song.subtitle){const sm=document.createElement("small");sm.textContent=song.subtitle;$("title").append(sm)}
   $("credits").textContent=[song.credits,song.tempoText].filter(Boolean).join("｜"); $("credits").classList.remove("err");
   $("foot").textContent=(song.notes?song.notes+" ":"")+"譜面由原譜轉寫後重新排版，分行與分頁照原譜；如與手上的譜不同，以譜為準。";
