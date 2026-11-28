@@ -1,61 +1,18 @@
-# 2026 福音音樂會・詩歌學唱工具
+# 2026 聖誕福音音樂會・最好的美事
 
-用手機就能練唱的網頁，不需要安裝任何東西。
+12/25 聖誕福音音樂會詩班服事用的資料，分成兩個資料夾：
 
-- **歌單**：首頁列出所有歌，點一首進去練；長按歌名（或拖右邊的 ≡）可上下調整順序。順序只記在各人自己的手機；要改大家看到的預設順序，改 `songs/index.json` 裡的排列。
-- **練唱**：照原譜分行分頁顯示五線譜，每個聲部一種顏色。最上方選要播放的聲部（1、2、3、4…，有幾部就幾顆，任意組合）、移調、調速度；播放時游標跟著譜走，點譜面可跳到那個位置。
-- **存成圖片**：把目前這個調的譜一頁存成一張圖片，可存進手機相簿。
+| 資料夾 | 內容 | 網頁 |
+|---|---|---|
+| [`practice/`](practice/) | 詩歌練唱工具：看譜、選聲部、移調、調速度 | <https://joshua-lai22.github.io/gospel-concert-2026/practice/> |
+| [`rundown/`](rundown/) | 音樂會流程（rundown）與討論事項 | <https://joshua-lai22.github.io/gospel-concert-2026/rundown/> |
 
-## 檔案
+首頁 <https://joshua-lai22.github.io/gospel-concert-2026/> 有這兩頁的入口。
 
-| 檔案 | 用途 |
-|---|---|
-| `index.html` | 學唱工具本體（不需建置） |
-| `lib/vexflow.js` | 畫五線譜的開源函式庫 VexFlow（MIT 授權） |
-| `songs/index.json` | 歌單：網站名稱與每首歌的檔名 |
-| `songs/*.json` | 每首歌的音符資料 |
-| `tools/build_zhu_sui_ran.py`、`tools/build_o_holy_night.py` | 產生兩首歌資料檔的範例腳本 |
-| `tools/omr_helper.py` | 把掃描譜放大並標出符頭位置，協助轉寫 |
+## 怎麼改流程
 
-## 加一首新歌
+流程的內容都在 [`rundown/rundown.md`](rundown/rundown.md) 這一個檔案。在 GitHub 上打開它，按右上角的鉛筆圖示就能直接編輯，按「Commit changes」存檔後約一分鐘，網頁就會更新。每次修改 GitHub 都會留下紀錄，可以在檔案頁的「History」看到舊版本。
 
-1. 在 `songs/` 新增 `歌名.json`（格式見下）。
-2. 在 `songs/index.json` 的 `songs` 陣列加一筆：`{"id":"英文代號","title":"歌名","sub":"歌單上的小字說明","file":"歌名.json"}`。
-3. Commit 後約一分鐘，網站就會出現新歌。網址後面加 `#英文代號` 可直接開到那首歌。
+## 怎麼加歌
 
-最省事的做法：把歌譜 PDF 交給 Claude（「詩歌學唱工具」專案），請它轉成歌曲資料檔。轉寫後請對著譜聽一遍。
-
-## 歌曲資料格式
-
-```json
-{
-  "id": "zhu-sui-ran", "title": "主雖然", "subtitle": "His Small Voice", "credits": "詞曲、編曲",
-  "key": "Db", "mode": "major", "time": [4, 4], "tempo": 72, "tempoText": "Andante",
-  "pickupBeats": 1,
-  "sections": [{"name": "第一段", "from": 1, "to": 16}],
-  "fermatas": [{"measure": 16, "beat": 0, "beats": 3, "stretch": 1.5}],
-  "layout": {"systems": [[0, 4], [5, 8], [9, 12]], "pages": [5, 5], "firstPage": 28},
-  "parts": [{"id": "S", "name": "女高音", "short": "S", "voice": "female", "measures": ["F4/8:主 Gb4/8:雖", "..."]}]
-}
-```
-
-- `measures`：每小節一個字串，音符以空白分隔，寫法是 `音名八度/時值:歌詞`。
-  - 音名寫實際的音：`Db4`、`F#4`、`E4`（還原記號直接寫本位音）。中央 C 是 `C4`。
-  - 時值：`1` 全音符、`2` 二分、`4` 四分、`8` 八分、`16` 十六分；附點加 `.`（`4.`）；三連音加 `t`（`8t`）。
-  - 休止符：`r/4`。同音連結線：在前一個音後面加 `~`（`Db4/1~`）。
-  - 歌詞可省略。
-- 有弱起拍時，`pickupBeats` 填弱起的拍數，`measures` 的第一個字串就是弱起拍；小節編號從它之後算第 1 小節。
-- `key` 大調可用 C Db D Eb E F Gb G Ab A Bb B；小調把 `mode` 設為 `minor`。
-- `tempo` 是每分鐘幾拍；譜上沒標就自己訂。
-- `sections` 是畫面上的段落按鈕；`fermatas` 是延長記號（第幾小節、從第幾拍起、幾拍、拉長倍數），都可省略。
-- `layout.systems` 讓譜面照原譜分行：每一行寫 `[起始小節, 結束小節]`（弱起拍是第 0 小節）；若一行從某小節的中間開始或結束，寫成 `[小節, 第幾拍]`，例如 `[13, [16, 3]]` 與 `[[16, 3], 20]`。`pages` 是每頁有幾行，`firstPage` 是原譜第一頁的頁碼。省略時每行四小節。
-- `parts` 有幾個聲部，畫面上就有幾顆聲部按鈕（只有一部時不顯示按鈕）。
-- `staves` 指定哪些聲部寫在哪一行譜表：`[{"clef":"treble","parts":["S","A"]},{"clef":"bass","parts":["T","B"],"lyrics":false}]`。`clef` 可用 `treble`、`bass`、`treble8`（男高音用的低八度高音譜號）；一行最多兩個聲部（第一個符桿朝上、第二個朝下）；`"lyrics":false` 表示這一行下面不印歌詞。
-- 如果譜中途換編排（例如前面只有獨唱一行，後面變三行），用 `staffSets` 取名字，再在 `layout.systems` 每一行的第三格寫要用哪一組：`[1, 5, "solo"]`。
-- `repeats`: `[{"from": 27, "to": 50}]` 表示第 27–50 小節反覆一次。音名加括號 `(G#4)/4` 表示第二次才唱；`(B4|F#4)/4` 表示第二次唱 B4、第一次唱 F#4。
-- 6/8、9/8、12/8 拍以附點四分音符為一拍，`tempo` 是每分鐘幾個附點四分音符。
-- 所有聲部每小節的總拍數必須相同，否則網頁會顯示是哪個聲部哪一小節不對。
-
-## 版權提醒
-
-詩歌的詞曲與合唱編曲多半仍有著作權。這個 repository 若設為公開，歌曲資料任何人都看得到，上傳前請確認已取得授權或符合教會持有的授權範圍。
+見 [`practice/README.md`](practice/README.md)。

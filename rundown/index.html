@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音樂會流程・12/25 聖誕福音音樂會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* 這一頁只負責把同資料夾的 rundown.md 顯示成好讀的網頁；要改內容請改 rundown.md。 */
+:root{
+  --paper:#F2F5F4; --card:#FFFFFF; --ink:#16212B; --muted:#5A6A76; --line:#D3DBDE;
+  --accent:#0E6E6B; --accent-ink:#FFFFFF; --soft:#E4EFEE;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0F1519; --card:#172027; --ink:#E8EEF0; --muted:#93A3AD; --line:#2B3841;
+    --accent:#4FC1BB; --accent-ink:#06211F; --soft:#1D2B31; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar div{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.bar a{text-decoration:none;font-weight:500}
+main{max-width:760px;margin:0 auto;padding:20px 16px 72px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.35;text-wrap:balance}
+h1{font-size:1.7rem;font-weight:900;margin:.2em 0 .5em}
+h2{font-size:1.3rem;font-weight:900;margin:2.2em 0 .7em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;font-weight:600;margin:1.9em 0 .5em;color:var(--accent)}
+p{margin:.7em 0}
+ul,ol{padding-left:1.4em;margin:.6em 0}
+li{margin:.25em 0}
+blockquote{margin:1em 0;padding:.7em 1em;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:2.2em 0}
+.tbl{overflow-x:auto;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:.6em .8em;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:.85rem}
+tr:last-child td{border-bottom:0}
+td:first-child,td:last-child,th:first-child,th:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<nav class="bar"><div><a href="../">← 回首頁</a><a href="https://github.com/joshua-lai22/gospel-concert-2026/edit/main/rundown/rundown.md">編輯這份流程</a></div></nav>
+<main id="doc"><p class="note">載入中…</p></main>
+<script src="lib/marked.min.js"></script>
+<script>
+(async()=>{
+  const doc=document.getElementById("doc");
+  try{
+    const r=await fetch("rundown.md",{cache:"no-cache"});
+    if(!r.ok) throw new Error(r.status);
+    doc.innerHTML=marked.parse(await r.text());
+    doc.querySelectorAll("table").forEach(t=>{const w=document.createElement("div");w.className="tbl";t.replaceWith(w);w.append(t)});
+    doc.querySelectorAll("a[href^='http']").forEach(a=>{a.target="_blank";a.rel="noopener"});
+  }catch(e){
+    doc.innerHTML='<p>流程內容讀不到（'+e.message+'）。請直接看 <a href="https://github.com/joshua-lai22/gospel-concert-2026/blob/main/rundown/rundown.md">GitHub 上的檔案</a>。</p>';
+  }
+})();
+</script>
+</body>
+</html>
