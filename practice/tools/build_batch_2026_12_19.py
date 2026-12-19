@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """2026-12-19：依新版音樂會流程更新歌本。
 
-  第 1 首 普世歡騰          照 12/19 修改版：兩段中文歌詞＋一行英文
-  第 2 首 一同齊聲宣揚      A 大調 → G 大調
+  第 1 首 一同齊聲宣揚      A 大調 → G 大調
+  第 2 首 普世歡騰          照 12/19 修改版：兩段中文歌詞＋一行英文
   第 3 首 齊來崇拜歌        照 12/19 修改版的四部合唱（兩段主歌、副歌中英文）
   第 4 首 耶穌祂愛你 所以有聖誕節   新增，簡譜，歌詞轉繁體，加吉他和弦
   第 6 首 我為你而來        新增，只放第一、二段歌詞，加吉他和弦
@@ -427,13 +427,14 @@ def song7():
 
 
 # ---------- 歌單：照音樂會流程 ----------
+# 12/19 晚上改順序：開場先唱《一同齊聲宣揚》，再接《普世歡騰》、《齊來崇拜歌》（後兩首純人聲）。
 INDEX = {
     "site": "2026 聖誕福音音樂會・電子歌本",
     "songs": [
-        {"id": "joy-to-the-world", "title": "普世歡騰", "sub": "Joy to the World・四部合唱・D 大調", "file": "joy-to-the-world.json",
+        {"id": "lets-proclaim", "title": "一同齊聲宣揚", "sub": "Let's Proclaim・單旋律・G 大調（已降調）", "file": "lets-proclaim.json",
          "before": ["開場詩歌"]},
-        {"id": "lets-proclaim", "title": "一同齊聲宣揚", "sub": "Let's Proclaim・單旋律・G 大調（已降調）", "file": "lets-proclaim.json"},
-        {"id": "o-come-all-ye-faithful", "title": "齊來崇拜歌", "sub": "O Come, All Ye Faithful・四部合唱・G 大調", "file": "o-come-all-ye-faithful.json"},
+        {"id": "joy-to-the-world", "title": "普世歡騰", "sub": "Joy to the World・四部合唱・D 大調・純人聲", "file": "joy-to-the-world.json"},
+        {"id": "o-come-all-ye-faithful", "title": "齊來崇拜歌", "sub": "O Come, All Ye Faithful・四部合唱・G 大調・純人聲", "file": "o-come-all-ye-faithful.json"},
         {"id": "jesus-loves-you-christmas", "title": "耶穌祂愛你 所以有聖誕節", "sub": "簡譜・C 調・有吉他和弦", "file": "jesus-loves-you-christmas.json"},
         {"id": "zhu-sui-ran", "title": "主雖然", "sub": "His Small Voice・四部合唱・降 D 大調・純人聲", "file": "zhu-sui-ran.json",
          "before": ["主持人開場", "生命故事分享：菁菁"]},
