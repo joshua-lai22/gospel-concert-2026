@@ -1,16 +1,19 @@
 {
- "site": "2026 福音音樂會歌譜專輯",
+ "site": "2026 聖誕福音音樂會・電子歌本",
  "songs": [
   {
    "id": "joy-to-the-world",
    "title": "普世歡騰",
    "sub": "Joy to the World・四部合唱・D 大調",
-   "file": "joy-to-the-world.json"
+   "file": "joy-to-the-world.json",
+   "before": [
+    "開場詩歌"
+   ]
   },
   {
    "id": "lets-proclaim",
    "title": "一同齊聲宣揚",
-   "sub": "Let's Proclaim・單旋律・A 大調",
+   "sub": "Let's Proclaim・單旋律・G 大調（已降調）",
    "file": "lets-proclaim.json"
   },
   {
@@ -20,34 +23,64 @@
    "file": "o-come-all-ye-faithful.json"
   },
   {
-   "id": "o-holy-night",
-   "title": "聖善夜",
-   "sub": "O Holy Night・獨唱＋三部和聲・A 大調",
-   "file": "o-holy-night.json"
+   "id": "jesus-loves-you-christmas",
+   "title": "耶穌祂愛你 所以有聖誕節",
+   "sub": "簡譜・C 調・有吉他和弦",
+   "file": "jesus-loves-you-christmas.json"
   },
   {
    "id": "zhu-sui-ran",
    "title": "主雖然",
-   "sub": "His Small Voice・四部合唱・降 D 大調",
-   "file": "zhu-sui-ran.json"
+   "sub": "His Small Voice・四部合唱・降 D 大調・純人聲",
+   "file": "zhu-sui-ran.json",
+   "before": [
+    "主持人開場",
+    "生命故事分享：菁菁"
+   ]
+  },
+  {
+   "id": "i-came-for-you",
+   "title": "我為你而來",
+   "sub": "單旋律・C 大調・有吉他和弦・只唱第一、二段",
+   "file": "i-came-for-you.json",
+   "before": [
+    "詩歌創作分享：Steve"
+   ]
   },
   {
    "id": "zui-hao-de-mei-shi",
    "title": "最好的美事",
-   "sub": "單旋律・C 大調",
-   "file": "zui-hao-de-mei-shi.json"
+   "sub": "詩篇 92 篇・單旋律・C 大調",
+   "file": "zui-hao-de-mei-shi.json",
+   "before": [
+    "詩歌創作分享：娃娃（金智娟）"
+   ]
   },
   {
    "id": "i-really-love-to-be-with-you",
    "title": "好喜歡與你在一起",
    "sub": "I Really Love To Be With You・主旋律＋兩部和聲・降 B 大調",
-   "file": "i-really-love-to-be-with-you.json"
+   "file": "i-really-love-to-be-with-you.json",
+   "before": [
+    "信息短講：Kevin 牧師"
+   ]
+  },
+  {
+   "id": "o-holy-night",
+   "title": "聖善夜",
+   "sub": "O Holy Night・獨唱＋三部和聲・A 大調",
+   "file": "o-holy-night.json",
+   "spare": true,
+   "before": [
+    "備用歌（需要時才唱）"
+   ]
   },
   {
    "id": "we-wish-you-a-merry-christmas",
    "title": "We Wish You a Merry Christmas",
    "sub": "四部合唱・G 大調",
-   "file": "we-wish-you-a-merry-christmas.json"
+   "file": "we-wish-you-a-merry-christmas.json",
+   "spare": true
   }
  ]
 }
