@@ -432,7 +432,7 @@ INDEX = {
     "site": "2026 聖誕福音音樂會・電子歌本",
     "songs": [
         {"id": "lets-proclaim", "title": "一同齊聲宣揚", "sub": "Let's Proclaim・單旋律・G 大調（已降調）", "file": "lets-proclaim.json",
-         "before": ["開場詩歌"]},
+         "before": ["開場經文：路加福音 2:8–14", "開場詩歌"]},
         {"id": "joy-to-the-world", "title": "普世歡騰", "sub": "Joy to the World・四部合唱・D 大調・純人聲", "file": "joy-to-the-world.json"},
         {"id": "o-come-all-ye-faithful", "title": "齊來崇拜歌", "sub": "O Come, All Ye Faithful・四部合唱・G 大調・純人聲", "file": "o-come-all-ye-faithful.json"},
         {"id": "jesus-loves-you-christmas", "title": "耶穌祂愛你 所以有聖誕節", "sub": "簡譜・C 調・有吉他和弦", "file": "jesus-loves-you-christmas.json"},
