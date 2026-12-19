@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
-/* 版面想法：首頁是歌單（照音樂會流程排，點進去看譜）；歌譜頁最上方固定一條操作列（播放、聲部、速度），下面是照原譜分行排的譜。 */
+/* 版面想法：首頁是歌單（照音樂會流程排，點進去看譜）；歌譜頁最上方固定一條操作列（左上角回歌單；下一行播放、聲部、速度），下面是照原譜分行排的譜。 */
 :root{
   --paper:#F2F5F4; --card:#FFFFFF; --ink:#16212B; --muted:#5A6A76; --line:#D3DBDE;
   --accent:#0E6E6B; --accent-ink:#FFFFFF; --warn:#B4541A;
@@ -71,9 +71,9 @@ h1 small{font-family:var(--font-body);font-weight:400;font-size:15px;color:var(-
 .play svg{width:22px;height:22px;fill:currentColor}
 .play svg[hidden]{display:none}
 .parts{display:flex;gap:6px;flex:1 1 300px;min-width:0}
-.pbtn{flex:1;min-width:0;border:2px solid var(--pc);background:transparent;color:var(--pc);border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.2;overflow:hidden}
-.pbtn .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.pbtn .t{font-size:12px;white-space:nowrap}
+.pbtn{flex:0 1 62px;min-width:0;border:2px solid var(--pc);background:transparent;color:var(--pc);border-radius:10px;padding:2px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.2;overflow:hidden}
+.pbtn .n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.pbtn .t{font-size:11px;white-space:nowrap}
 .pbtn[aria-pressed="true"]{background:var(--pc);color:var(--card)}
 .pbtn[aria-pressed="false"]{border-style:dashed;opacity:.6}
 .grp{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
@@ -100,6 +100,7 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
 .chip:disabled{opacity:.35;cursor:default}
 .morewrap{position:relative}
 .morewrap>.pos{position:absolute;right:0;top:1px;max-width:62%;text-align:right}
+.homebtn{border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:6px 16px;min-height:44px;font-size:17px;font-weight:700;white-space:nowrap;flex:none}
 .nav{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .nav button{border:none;background:none;color:var(--accent);padding:4px 0}
 
@@ -126,7 +127,7 @@ footer{font-size:12px;color:var(--muted)}
 .shot .act{display:flex;gap:8px;padding:10px;background:var(--card);align-items:center;flex-wrap:wrap}
 .shot .act a,.shot .act button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 12px;font-size:14px;color:var(--ink);text-decoration:none}
 
-@media (max-width:560px){ h1{font-size:26px} .pbtn .n{font-size:20px} .grp .lab{display:none} .grp .val{font-size:15px} .grp .val small{font-size:11px} .rnd{width:36px;height:36px} .bar .in{padding:8px 12px;gap:8px} .chip{padding:6px 9px;font-size:13px} }
+@media (max-width:560px){ h1{font-size:26px} .pbtn .n{font-size:15px} .grp .lab{display:none} .grp .val{font-size:15px} .grp .val small{font-size:11px} .rnd{width:36px;height:36px} .bar .in{padding:8px 12px;gap:8px} .chip{padding:6px 9px;font-size:13px} }
 .fab{display:none}
 /* 橫拿手機時畫面很矮：操作列不固定，只留一顆浮動的播放鍵 */
 @media (max-height:520px){ .bar{position:static} .fab{display:grid;position:fixed;right:14px;bottom:14px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.3)} }
@@ -149,6 +150,14 @@ footer{font-size:12px;color:var(--muted)}
 <div id="practice" hidden>
 <div class="bar"><div class="in">
   <div class="row">
+    <button class="homebtn" id="toHome" aria-label="回歌單">‹ 歌單</button>
+    <div class="view" role="group" aria-label="要看歌譜還是歌詞"><button id="vScore" aria-pressed="true">歌譜</button><button id="vLyrics" aria-pressed="false">歌詞</button></div>
+    <span class="sp"></span>
+    <button class="chip ic" id="back" aria-label="回到開頭" title="回到開頭"><svg viewBox="0 0 24 24"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
+    <button class="chip sz" id="szDown" aria-label="縮小">A−</button>
+    <button class="chip sz" id="szUp" aria-label="放大">A＋</button>
+  </div>
+  <div class="row">
     <button class="play" id="play" aria-label="播放">
       <svg viewBox="0 0 24 24" id="icoPlay"><path d="M7 4v16l14-8z"/></svg>
       <svg viewBox="0 0 24 24" id="icoPause" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
@@ -157,14 +166,6 @@ footer{font-size:12px;color:var(--muted)}
     <div class="grp tempo"><span class="lab">速度</span><button class="rnd" id="bpmDown" aria-label="慢一點">−</button>
       <div class="val"><span id="bpmVal">72</span><small id="bpmSub"></small></div>
       <button class="rnd" id="bpmUp" aria-label="快一點">+</button></div>
-  </div>
-  <div class="row">
-    <button class="chip" id="toHome">‹ 歌單</button>
-    <div class="view" role="group" aria-label="要看歌譜還是歌詞"><button id="vScore" aria-pressed="true">歌譜</button><button id="vLyrics" aria-pressed="false">歌詞</button></div>
-    <span class="sp"></span>
-    <button class="chip ic" id="back" aria-label="回到開頭" title="回到開頭"><svg viewBox="0 0 24 24"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
-    <button class="chip sz" id="szDown" aria-label="縮小">A−</button>
-    <button class="chip sz" id="szUp" aria-label="放大">A＋</button>
   </div>
   <div class="morewrap"><details class="more"><summary>更多設定</summary>
     <div class="moregrid">
