@@ -91,6 +91,15 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
 .seg label{display:flex;align-items:center;gap:6px}
 .seg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .seg select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px;max-width:42vw}
+.view{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.view button{border:none;background:transparent;padding:7px 13px;font-size:14px;white-space:nowrap}
+.view button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sp{flex:1}
+.chip.sz{min-width:42px;padding-left:0;padding-right:0;text-align:center;font-weight:700}
+.chip.ic{display:grid;place-items:center} .chip.ic svg{width:17px;height:17px;fill:currentColor;display:block}
+.chip:disabled{opacity:.35;cursor:default}
+.morewrap{position:relative}
+.morewrap>.pos{position:absolute;right:0;top:1px;max-width:62%;text-align:right}
 .nav{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .nav button{border:none;background:none;color:var(--accent);padding:4px 0}
 
@@ -98,6 +107,14 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .sheet svg{display:block;height:auto;cursor:pointer}
 .sheet .dim{opacity:.16}
+/* 歌詞頁：只有歌詞，分段標示，字級可調 */
+.lyr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px 24px;display:flex;flex-direction:column;gap:.9em;font-size:var(--lz,30px)}
+.lyr section{display:flex;flex-direction:column;gap:.2em}
+.lyr .lsec{align-self:flex-start;font-family:var(--font-body);font-size:max(14px,.5em);font-weight:700;line-height:1.5;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:.12em .9em;margin:0 0 .25em}
+.lyr .lln{margin:0;line-height:1.5;font-weight:500}
+.lyr .lln span{display:inline-block;max-width:100%;margin-right:.55em}
+.lyr .again .lsec{background:transparent;color:var(--muted);border:1px dashed var(--muted)}
+.lyr .lnote{margin:0;font-size:max(14px,.55em);color:var(--muted)}
 footer{font-size:12px;color:var(--muted)}
 
 /* 存成圖片 */
@@ -122,7 +139,7 @@ footer{font-size:12px;color:var(--muted)}
   <header>
     <a href="../" style="font-size:14px;color:var(--accent);text-decoration:none">‹ 回首頁</a>
     <h1 id="siteName">電子歌本</h1>
-    <p class="credits">順序就是音樂會的流程。點一首歌看譜；有分部的歌可以選要聽哪幾部，也可以調速度。</p>
+    <p class="credits">順序就是音樂會的流程。點一首歌看譜或只看歌詞，字的大小可以按 A−、A＋ 調整；有分部的歌可以選要聽哪幾部，也可以調速度。</p>
   </header>
   <ul class="songs" id="songList"></ul>
   <p class="credits err" id="homeErr" hidden></p>
@@ -143,18 +160,22 @@ footer{font-size:12px;color:var(--muted)}
   </div>
   <div class="row">
     <button class="chip" id="toHome">‹ 歌單</button>
-    <span class="pos" id="posM">—</span>
-    <button class="chip" id="notation" hidden>看五線譜</button>
-    <button class="chip" id="saveImg">存成圖片</button>
-    <button class="chip" id="back">回到開頭</button>
+    <div class="view" role="group" aria-label="要看歌譜還是歌詞"><button id="vScore" aria-pressed="true">歌譜</button><button id="vLyrics" aria-pressed="false">歌詞</button></div>
+    <span class="sp"></span>
+    <button class="chip ic" id="back" aria-label="回到開頭" title="回到開頭"><svg viewBox="0 0 24 24"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
+    <button class="chip sz" id="szDown" aria-label="縮小">A−</button>
+    <button class="chip sz" id="szUp" aria-label="放大">A＋</button>
   </div>
-  <details class="more"><summary>更多設定（音色、反覆練習、預備拍、放大譜面）</summary>
+  <div class="morewrap"><details class="more"><summary>更多設定</summary>
     <div class="moregrid">
+      <div class="seg">
+        <button id="notation" hidden>看五線譜</button>
+        <button id="saveImg">譜存成圖片</button>
+      </div>
       <div class="seg" id="sounds" role="group" aria-label="音色">
         <button data-s="piano" aria-pressed="true">鋼琴</button>
         <button data-s="oo" aria-pressed="false">人聲「嗚」</button>
         <button id="pitchPipe" aria-pressed="false">給起音</button>
-        <button id="zoom" aria-pressed="false">放大譜面</button>
       </div>
       <div class="seg">
         <label><input type="checkbox" id="countIn" checked> 開始前數預備拍</label>
@@ -166,7 +187,7 @@ footer{font-size:12px;color:var(--muted)}
         <span>從 <select id="loopA" aria-label="反覆起始小節"></select> 到 <select id="loopB" aria-label="反覆結束小節"></select> 小節</span>
       </div>
     </div>
-  </details>
+  </details><span class="pos" id="posM">—</span></div>
 </div></div>
 <button class="play fab" id="fab" aria-label="播放／暫停"><svg viewBox="0 0 24 24"><path d="M5 4v16l9-8zM15 4h2.5v16H15zM19.5 4H22v16h-2.5z"/></svg></button>
 <div class="wrap">
@@ -176,6 +197,7 @@ footer{font-size:12px;color:var(--muted)}
     <p class="credits" id="credits"></p>
   </header>
   <div class="sheet" id="sheet" aria-label="歌譜"></div>
+  <div class="lyr" id="lyrics" aria-label="歌詞" hidden></div>
   <footer id="foot"></footer>
 </div>
 </div>
@@ -295,10 +317,13 @@ function parseSong(raw){
 
 /* ============ 狀態 ============ */
 const $=id=>document.getElementById(id);
-const S={list:[],base:[],entry:null,song:null,transpose:0,jp:false,bpm:72,sound:"piano",on:[],zoom:false,
+const S={list:[],base:[],entry:null,song:null,transpose:0,jp:false,view:"score",zi:0,lz:3,bpm:72,sound:"piano",on:[],
   playing:false,posW:0,anchor:0,ptr:[],clickPtr:0,loop:false,rangeA:0,rangeB:0,countUntil:0,timer:null,pending:null,rangeStartW:0};
 let ctx=null,master=null,partGain=[],waves={},live=new Set(),silentEl=null,wakeLock=null;
 const store={get(k,d){try{const v=localStorage.getItem("hymn."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("hymn."+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("hymn."+k)}catch(e){}}};
+const ZOOMS=[100,140,180,230,300,380], LSIZES=[18,22,26,30,36,44,54]; // 譜面放大倍率（%）、歌詞字級（px）
+const clampI=(i,list,d)=>Number.isInteger(i)&&i>=0&&i<list.length?i:d;
+S.view=store.get("view","score")==="lyrics"?"lyrics":"score"; S.zi=clampI(store.get("scoreZoom",null),ZOOMS,window.innerWidth<600?3:0); S.lz=clampI(store.get("lyricSize",null),LSIZES,3);
 const cssVar=k=>getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim();
 const LIGHT={ink:"#16212B",muted:"#5A6A76",line:"#D3DBDE",card:"#FFFFFF",accent:"#0E6E6B",P:["#C2415B","#B0761A","#1F7A5C","#3A56B0"]};
 const printPalette=s=>s.parts.length>1?LIGHT:Object.assign({},LIGHT,{P:[LIGHT.ink,LIGHT.ink,LIGHT.ink,LIGHT.ink]});
@@ -553,7 +578,46 @@ function renderScore(host,opts){
   return out;
 }
 const drawer=()=>S.jp?renderJianpu:renderScore;
-function drawMain(){ sheet=drawer()($("sheet")); applyZoom(); uiParts(); tick(true) }
+function drawMain(){ applyView();
+  if(S.view==="lyrics"){ $("sheet").innerHTML=""; sheet={sys:[],svg:null,cursor:null,H:0,partEls:[]}; renderLyrics() }
+  else{ $("lyrics").innerHTML=""; sheet=drawer()($("sheet")); applyZoom() }
+  uiParts(); tick(true) }
+function applyView(){ const ly=S.view==="lyrics", list=ly?LSIZES:ZOOMS, i=ly?S.lz:S.zi;
+  $("sheet").hidden=ly; $("lyrics").hidden=!ly; $("vScore").setAttribute("aria-pressed",String(!ly)); $("vLyrics").setAttribute("aria-pressed",String(ly));
+  $("lyrics").style.setProperty("--lz",LSIZES[S.lz]+"px");
+  $("szDown").disabled=i<=0; $("szUp").disabled=i>=list.length-1;
+  $("szDown").setAttribute("aria-label",ly?"歌詞的字縮小":"譜面縮小"); $("szUp").setAttribute("aria-label",ly?"歌詞的字放大":"譜面放大") }
+function resize(d){ if(S.view==="lyrics"){ S.lz=Math.min(LSIZES.length-1,Math.max(0,S.lz+d)); store.set("lyricSize",S.lz) }
+  else{ S.zi=Math.min(ZOOMS.length-1,Math.max(0,S.zi+d)); store.set("scoreZoom",S.zi); applyZoom() }
+  applyView(); tick(true) }
+
+/* ============ 歌詞頁（只有歌詞）============
+   歌詞直接取自譜上的音符；歌曲資料的 lyricSheet 說明怎麼分段、分行。 */
+function lyricSections(song){
+  const p=song.parts[0], cjk=c=>c.charCodeAt(0)>0x2e7f;
+  const pick=(toks,k)=>{const a=[]; for(const t of toks){ if(!t.lyric||t.pass2) continue; const v=(t.lyric.split("|")[k]||"").replace(/_/g," "); if(v) a.push(v) } return a};
+  const join=seg=>{let out=""; seg.forEach((x,i)=>{ if(!i) out=x; else if(seg[i-1].endsWith("-")) out=out.slice(0,-1)+x; else out+=(cjk(seg[i-1].slice(-1))||cjk(x[0])?"":" ")+x }); return out};
+  const spec=song.lyricSheet, out=[];
+  if(spec&&spec.length){ const cur={}, cache={};
+    for(const e of spec){ if(!e.lines){ out.push({name:e.name,note:e.note||"",again:true}); continue }
+      const k=e.line||0, st=cache[k]||(cache[k]=pick(p.toks,k)); let i=e.skip!=null?e.skip:(cur[k]||0);
+      const lines=e.lines.map(ln=>ln.map(n=>{const seg=st.slice(i,i+n); i+=n; return join(seg)}).filter(Boolean)).filter(l=>l.length);
+      cur[k]=i; if(lines.length) out.push({name:e.name,lines}) }
+    return out }
+  // 沒有指定分段的歌：每一行歌詞一段，照譜面的分行
+  const nl=Math.max(0,...p.toks.map(t=>t.lyric?t.lyric.split("|").length:0));
+  for(let k=0;k<nl;k++){ const lines=song.systems.map(sy=>join(pick(p.toks.filter(t=>t.b>=sy.b0-1e-6&&t.b<sy.b1-1e-6),k))).filter(Boolean).map(x=>[x]);
+    if(lines.length) out.push({name:nl>1?"第 "+(k+1)+" 段":"歌詞",lines}) }
+  return out;
+}
+function renderLyrics(){
+  const host=$("lyrics"), secs=lyricSections(S.song), mk=(tag,cls,txt)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e};
+  host.innerHTML=""; if(!secs.length){ host.append(mk("p","lnote","這首歌沒有歌詞。")); return }
+  for(const sec of secs){ const box=mk("section",sec.again?"again":""); box.append(mk("h2","lsec",sec.name));
+    if(sec.lines) for(const ln of sec.lines){ const row=mk("p","lln"); ln.forEach(ph=>row.append(mk("span","",ph)," ")); box.append(row) }
+    else if(sec.note) box.append(mk("p","lnote",sec.note));
+    host.append(box) }
+}
 /* ============ 簡譜（單旋律的歌：資料檔寫 "notation":"jianpu" 就用數字譜顯示）============ */
 const MAJ=[0,2,4,5,7,9,11];
 function jpInfo(s){ // 「1」是哪個音：大調是主音，小調是關係大調的主音；八度挑加點最少的
@@ -639,16 +703,17 @@ function renderJianpu(host,opts){
 
 function sysAt(b){ const ss=sheet.sys; for(let i=0;i<ss.length;i++) if(b<ss[i].b1-1e-6) return i; return ss.length-1 }
 function xAt(sys,b){ const a=sys.anchors; if(b<=a[0].b) return a[0].x; for(let i=1;i<a.length;i++) if(b<=a[i].b){const p=a[i-1],q=a[i];return p.x+(q.x-p.x)*(b-p.b)/Math.max(1e-6,q.b-p.b)} return a[a.length-1].x }
-function applyZoom(){ const svg=sheet.svg; if(!svg) return; svg.style.width=S.zoom?"230%":"100%"; svg.style.height="auto"; $("zoom").setAttribute("aria-pressed",String(S.zoom)) }
+function applyZoom(){ const svg=sheet.svg; if(!svg) return; svg.style.width=ZOOMS[S.zi]+"%"; svg.style.height="auto" }
 let lastSys=-1;
 function tick(force){
-  const s=S.song; if(!s||!sheet.cursor) return;
-  const tb=s.unwarp(Math.max(0,nowW())), b=s.toScore(tb), si=sysAt(b), sys=sheet.sys[si], x=xAt(sys,b);
-  sheet.cursor.setAttribute("x",x-8); sheet.cursor.setAttribute("y",sys.y0); sheet.cursor.setAttribute("height",sys.y1-sys.y0);
-  const host=$("sheet"), r=sheet.svg.getBoundingClientRect(), k=r.width/SW;
-  if(S.zoom){ const want=x*k-host.clientWidth*.35; if(Math.abs(host.scrollLeft-want)>2) host.scrollLeft=Math.max(0,want) }
-  if(si!==lastSys||force){ if(S.playing){ const barEl=document.querySelector(".bar"), barH=getComputedStyle(barEl).position==="sticky"?barEl.getBoundingClientRect().height:0, top=r.top+window.scrollY+sys.y0*k-barH-10, bottom=top+(sys.y1-sys.y0)*k+barH+20;
-      if(window.scrollY>top||window.scrollY+window.innerHeight<bottom) window.scrollTo({top:Math.max(0,top),behavior:"smooth"}) } lastSys=si }
+  const s=S.song; if(!s) return;
+  const tb=s.unwarp(Math.max(0,nowW()));
+  if(sheet.cursor){ const b=s.toScore(tb), si=sysAt(b), sys=sheet.sys[si], x=xAt(sys,b);
+    sheet.cursor.setAttribute("x",x-8); sheet.cursor.setAttribute("y",sys.y0); sheet.cursor.setAttribute("height",sys.y1-sys.y0);
+    const host=$("sheet"), r=sheet.svg.getBoundingClientRect(), k=r.width/SW;
+    if(ZOOMS[S.zi]>100){ const want=x*k-host.clientWidth*.35; if(Math.abs(host.scrollLeft-want)>2) host.scrollLeft=Math.max(0,want) }
+    if(si!==lastSys||force){ if(S.playing){ const barEl=document.querySelector(".bar"), barH=getComputedStyle(barEl).position==="sticky"?barEl.getBoundingClientRect().height:0, top=r.top+window.scrollY+sys.y0*k-barH-10, bottom=top+(sys.y1-sys.y0)*k+barH+20;
+        if(window.scrollY>top||window.scrollY+window.innerHeight<bottom) window.scrollTo({top:Math.max(0,top),behavior:"smooth"}) } lastSys=si } }
   const kk=s.kAt(tb); let m="第 "+s.measLabel(kk)+" 小節／共 "+(s.sStart.length-(s.pickup?1:0))+" 小節"; if(kk===0&&s.pickup) m=s.measLabel(0);
   if(S.playing&&ctx&&ctx.currentTime<S.countUntil) m="預備 "+Math.ceil((S.countUntil-ctx.currentTime)/(spb()*s.pulse));
   if($("posM").textContent!==m) $("posM").textContent=m;
@@ -662,7 +727,7 @@ function uiTempo(){ $("bpmVal").textContent=S.bpm; const o=S.song.tempo; $("bpmS
 function uiParts(){ S.song.parts.forEach((p,pi)=>{if(p._btn)p._btn.setAttribute("aria-pressed",String(S.on[pi])); if(ctx&&partGain[pi]) partGain[pi].gain.setTargetAtTime(S.on[pi]?.9:0,ctx.currentTime,.02); (sheet.partEls[pi]||[]).forEach(el=>el.classList.toggle("dim",!S.on[pi]))}) }
 function build(song){
   S.song=song; S.transpose=0; S.jp=song.notation==="jianpu"&&song.parts.length===1; S.bpm=song.tempo||72; S.posW=0; S.on=song.parts.map(()=>true);
-  S.sound=store.get("sound","piano"); S.zoom=store.get("zoom",window.innerWidth<600);
+  S.sound=store.get("sound","piano");
   S.rangeA=song.firstMeas; S.rangeB=song.lastMeas; S.loop=false;
   document.title=song.title+"｜電子歌本"; $("notation").hidden=!S.jp; $("notation").textContent="看五線譜";
   $("title").innerHTML=""; $("title").append(song.title); if(song.subtitle){const sm=document.createElement("small");sm.textContent=song.subtitle;$("title").append(sm)}
@@ -682,7 +747,7 @@ function build(song){
   syncLoop(); uiTempo(); uiPlay(); drawMain(); window.scrollTo(0,0);
 }
 function syncLoop(){ $("loopOn").checked=S.loop; $("loopA").value=S.rangeA; $("loopB").value=S.rangeB;
-  S.song.sections.forEach(x=>x._b.setAttribute("aria-pressed",String(S.loop&&S.rangeA===x.from&&S.rangeB===x.to))); $("back").textContent=S.loop?"回到這段開頭":"回到開頭" }
+  S.song.sections.forEach(x=>x._b.setAttribute("aria-pressed",String(S.loop&&S.rangeA===x.from&&S.rangeB===x.to))); const bt=S.loop?"回到這段開頭":"回到開頭"; $("back").setAttribute("aria-label",bt); $("back").title=bt }
 
 $("play").onclick=()=>{ if(S.playing) stop(false); else start() };
 $("fab").onclick=()=>$("play").click();
@@ -691,7 +756,9 @@ $("loopOn").onchange=e=>{S.loop=e.target.checked;syncLoop()};
 $("loopA").onchange=e=>{S.rangeA=+e.target.value;if(S.rangeB<S.rangeA)S.rangeB=S.rangeA;S.loop=true;syncLoop();seekW(range()[0])};
 $("loopB").onchange=e=>{S.rangeB=+e.target.value;if(S.rangeB<S.rangeA)S.rangeA=S.rangeB;S.loop=true;syncLoop()};
 document.querySelectorAll("#sounds button[data-s]").forEach(b=>b.onclick=()=>{S.sound=b.dataset.s;store.set("sound",S.sound);document.querySelectorAll("#sounds button[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
-$("zoom").onclick=()=>{S.zoom=!S.zoom;store.set("zoom",S.zoom);applyZoom();tick(true)};
+$("vScore").onclick=()=>{ if(S.view!=="score"){S.view="score";store.set("view",S.view);drawMain()} };
+$("vLyrics").onclick=()=>{ if(S.view!=="lyrics"){S.view="lyrics";store.set("view",S.view);drawMain();window.scrollTo({top:0})} };
+$("szDown").onclick=()=>resize(-1); $("szUp").onclick=()=>resize(1);
 $("pitchPipe").onclick=()=>{ ensureAudio(); const b=S.song.unwarp(nowW()), t=ctx.currentTime+.03; let k=0;
   const list=S.song.parts.map((p,pi)=>({pi,n:nextNote(pi,b)})).filter(x=>x.n&&S.on[x.pi]).sort((a,c)=>a.n.midi-c.n.midi);
   list.forEach(x=>{playNote(x.pi,x.n.midi+S.transpose,t+k*.45,.42);k++}); list.forEach(x=>playNote(x.pi,x.n.midi+S.transpose,t+k*.45+.1,1.6)) };

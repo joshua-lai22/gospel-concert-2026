@@ -4,7 +4,7 @@
 
 | 資料夾 | 內容 | 網頁 |
 |---|---|---|
-| [`practice/`](practice/) | 電子歌本：八首詩歌照流程排（另有兩首備用歌），看譜、選聲部來聽、調速度 | <https://joshua-lai22.github.io/gospel-concert-2026/practice/> |
+| [`practice/`](practice/) | 電子歌本：八首詩歌照流程排（另有兩首備用歌），看譜或只看歌詞、選聲部來聽、調速度 | <https://joshua-lai22.github.io/gospel-concert-2026/practice/> |
 | [`rundown/`](rundown/) | 音樂會流程（rundown）與討論事項 | <https://joshua-lai22.github.io/gospel-concert-2026/rundown/> |
 
 首頁 <https://joshua-lai22.github.io/gospel-concert-2026/> 有這兩頁的入口。

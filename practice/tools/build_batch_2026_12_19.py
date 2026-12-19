@@ -8,6 +8,7 @@
   第 6 首 我為你而來        新增，只放第一、二段歌詞，加吉他和弦
   第 7 首 最好的美事        加上歌名與出處（詩篇 92 篇）
   歌單 index.json           照音樂會流程排成八首，後面兩首備用歌
+  每首歌的 lyricSheet       「歌詞」頁的分段與分行
 
 用法：python3 practice/tools/build_batch_2026_12_19.py
 """
@@ -450,12 +451,133 @@ INDEX = {
     ],
 }
 
+# ---------- 「歌詞」頁：每首歌怎麼分段、分行 ----------
+# 每一段：name 段名；line 用第幾行歌詞（0 起算）；lines 每一行由幾個樂句組成、每個樂句幾個音節。
+# 同一行歌詞會接著上一段往下取；skip 指定從第幾個音節開始。沒有 lines 的是提示（例如「再唱副歌」）。
+V = "第一段 第二段 第三段 第四段".split()
+AGAIN = {"name": "再唱副歌"}
+LYRIC_SHEETS = {
+    "joy-to-the-world.json": [
+        {"name": V[0], "line": 0, "lines": [[4, 4], [6], [8], [6], [6], [2, 6]]},
+        {"name": V[1], "line": 1, "lines": [[4, 4], [6], [4, 4], [6], [6], [3, 6]]},
+        {"name": "English", "line": 2, "lines": [[4, 4], [6], [8], [6], [6], [2, 6]]},
+    ],
+    "lets-proclaim.json": [
+        {"name": "主歌", "line": 0, "lines": [[4, 4], [4, 4], [4, 4], [4, 4]]},
+        {"name": "副歌", "line": 0, "lines": [[9], [7], [7], [6], [7], [9], [7], [7], [7], [9]]},
+    ],
+    "o-come-all-ye-faithful.json": [
+        {"name": V[0], "line": 0, "lines": [[6, 5], [5, 6], [5, 6]]},
+        {"name": "副歌", "line": 0, "lines": [[7], [7], [7], [3]]},
+        {"name": "副歌（English）", "line": 1, "skip": 33, "lines": [[7], [7], [7], [3]]},
+        {"name": V[1], "line": 1, "skip": 0, "lines": [[6, 5], [5, 6], [5, 6]]},
+        AGAIN,
+    ],
+    "jesus-loves-you-christmas.json": [
+        {"name": "主歌", "line": 0, "lines": [[5, 5], [12], [5, 5], [12], [5, 5], [11], [5, 6], [10]]},
+        {"name": "副歌", "line": 0, "lines": [[3], [3, 3, 5], [8, 6], [3, 3, 5], [8, 5]]},
+    ],
+    "zhu-sui-ran.json": [
+        {"name": "第一遍（合唱）", "line": 0, "skip": 0, "lines": [[10], [10], [9], [9], [11], [10], [6, 4], [7]]},
+        {"name": "第二遍（獨唱＋合唱）", "note": "歌詞和第一遍相同，從頭再唱一次。"},
+        {"name": "結尾（合唱）", "line": 0, "skip": 152, "lines": [[11], [10], [6, 4], [7]]},
+    ],
+    "i-came-for-you.json": [
+        {"name": V[0], "line": 0, "lines": [[6, 5], [6, 5], [2, 4, 4, 5], [2, 4, 4, 5]]},
+        {"name": "副歌", "line": 0, "lines": [[5, 5], [4, 3], [4, 4], [5, 5], [4, 3], [5]]},
+        {"name": V[1], "line": 1, "lines": [[6, 5], [6, 5], [2, 4, 4, 5], [2, 4, 4, 5]]},
+        AGAIN,
+    ],
+    "zui-hao-de-mei-shi.json": [
+        {"name": V[0], "line": 0, "lines": [[6], [10], [8], [5]]},
+        {"name": V[1], "line": 1, "lines": [[6], [4, 5], [9], [5]]},
+        {"name": V[2], "line": 0, "lines": [[4, 4], [8], [4, 4], [4]]},
+        {"name": V[3], "line": 1, "lines": [[4, 4], [4, 4], [4, 4], [4]]},
+        {"name": "結尾", "line": 0, "lines": [[6], [9], [8], [5]]},
+    ],
+    "i-really-love-to-be-with-you.json": [
+        {"name": "主歌", "line": 0, "lines": [[7], [7], [5], [4, 3], [4, 3], [7], [11]]},
+        {"name": "副歌", "line": 0, "lines": [[8], [4, 3], [7], [5], [8], [7], [5, 4]]},
+    ],
+    "o-holy-night.json": [
+        {"name": "主歌", "line": 0, "lines": [[4, 7], [4, 6], [4, 7], [6, 4]]},
+        {"name": "導歌", "line": 0, "lines": [[5, 6], [5, 6]]},
+        {"name": "副歌", "line": 0, "lines": [[4, 7], [4, 6], [4, 6]]},
+    ],
+    "we-wish-you-a-merry-christmas.json": [
+        {"name": V[0], "line": 0, "lines": [[8], [8], [8], [6]]},
+        {"name": "副歌", "line": 0, "lines": [[10], [12]]},
+        {"name": V[1], "line": 1, "lines": [[8], [8], [8], [5]]},
+        {"name": V[2], "line": 2, "lines": [[8], [8], [8], [5]]},
+        {"name": V[3], "line": 3, "lines": [[6], [6], [6], [6]]},
+    ],
+}
+
+
+def lyric_stream(song, k):
+    out = []
+    for m in song["parts"][0]["measures"]:
+        for tok in m.split():
+            head, sep, ly = tok.partition(":")
+            if not ly or (head.startswith("(") and "|" not in head.split("/")[0]):   # 括號的音（第二次才唱的回聲）不算
+                continue
+            v = (ly.split("|") + [""] * 8)[k].replace("_", " ")
+            if v:
+                out.append(v)
+    return out
+
+
+def join_syllables(seg):
+    cjk = lambda c: ord(c) > 0x2E7F
+    out = ""
+    for i, x in enumerate(seg):
+        if i == 0:
+            out = x
+        elif seg[i - 1].endswith("-"):
+            out = out[:-1] + x
+        else:
+            out += ("" if cjk(seg[i - 1][-1]) or cjk(x[0]) else " ") + x
+    return out
+
+
+def lyric_sections(song):
+    """和網頁同樣的做法，把歌詞排成一段一段、一行一行，用來檢查。"""
+    cur, cache, res = {}, {}, []
+    for e in song["lyricSheet"]:
+        if "lines" not in e:
+            res.append((e["name"], None)); continue
+        k = e.get("line", 0); st = cache.setdefault(k, lyric_stream(song, k)); i = e.get("skip", cur.get(k, 0))
+        lines = []
+        for ln in e["lines"]:
+            row = []
+            for n in ln:
+                assert i + n <= len(st), f'{song["title"]}「{e["name"]}」音節不夠：要到第 {i + n} 個，只有 {len(st)} 個'
+                row.append(join_syllables(st[i:i + n])); i += n
+            lines.append(row)
+        cur[k] = i; res.append((e["name"], lines))
+    return res, {k: (cur.get(k, 0), len(v)) for k, v in cache.items()}
+
+
+def add_lyric_sheets(show=False):
+    for fn, spec in LYRIC_SHEETS.items():
+        s = json.loads((SONGS / fn).read_text(encoding="utf-8"))
+        s["lyricSheet"] = spec
+        res, used = lyric_sections(s)
+        dump(fn, s)
+        print(f'歌詞頁 {s["title"]}：' + "、".join(f"{n}{'' if l is None else '(' + str(len(l)) + ' 行)'}" for n, l in res) + "　各行歌詞用到/共有：" + str(used))
+        if show:
+            for n, l in res:
+                print("  [" + n + "]", "" if l is None else " / ".join("　".join(r) for r in l))
+
+
 if __name__ == "__main__":
     for f in (song1, song2, song3, song4, song6, song7):
         s = f()
         odd = check(s)
         print(f'{s["title"]:　<14} {s["key"]} {len(s["parts"])} 部 {len(s["parts"][0]["measures"])} 小節' + (f"　拍數和拍號不同的小節：{odd}" if odd else "　拍數 OK"))
     dump("index.json", INDEX)
+    import sys
+    add_lyric_sheets(show="--show-lyrics" in sys.argv)
     for e in INDEX["songs"]:
         s = json.loads((SONGS / e["file"]).read_text(encoding="utf-8"))
         check(s)
