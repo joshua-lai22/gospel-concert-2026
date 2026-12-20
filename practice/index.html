@@ -270,7 +270,8 @@ function parseSong(raw){
   if(raw.order){ const P=(v,end)=>Array.isArray(v)?[v[0]-off,v[1]]:[v-off,end?null:0];
     raw.order.forEach(([a,z])=>{ const [am,ab]=P(a,false),[zm,zb]=P(z,true); for(let mi=am;mi<=zm;mi++){ const o=mi===am?ab:0, e=mi===zm&&zb!=null?zb:song.sLen[mi]; if(e-o>1e-6) segs.push({mi,off0:o,len:e-o}) } }) }
   else { const done=new Set(); let i=0; while(i<nMeas){ segs.push({mi:i,off0:0,len:song.sLen[i]}); const r=song.reps.find(r=>r.z===i&&!done.has(r)); if(r){done.add(r);i=Math.max(0,r.a)}else i++ } }
-  const seen=new Array(nMeas).fill(0); let t=0; song.meas=segs.map(g=>{const m={mi:g.mi,off0:g.off0,len:g.len,pass:seen[g.mi],start:t}; if(g.off0<1e-6) seen[g.mi]++; t+=g.len; return m});
+  // 第幾次唱到這一小節：同一小節緊接著唱下去的算同一次；從小節中間接進來（例如一房接回第 1 小節的第二拍）也算新的一次
+  const seen=new Array(nMeas).fill(0); let t=0, pv=null; song.meas=segs.map(g=>{const cont=pv&&pv.mi===g.mi&&Math.abs(pv.off0+pv.len-g.off0)<1e-6; if(!cont) seen[g.mi]++; const m={mi:g.mi,off0:g.off0,len:g.len,pass:seen[g.mi]-1,start:t}; t+=g.len; pv=g; return m});
   song.total=t; song.measStart=song.meas.map(m=>m.start); song.measLen=song.meas.map(m=>m.len);
   song.kAt=tb=>{let k=song.meas.length-1; while(k>0&&song.meas[k].start>tb+1e-6) k--; return k};
   song.kFirst=mi=>song.meas.findIndex(m=>m.mi===mi);
