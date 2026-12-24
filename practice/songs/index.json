@@ -35,7 +35,7 @@
    "sub": "His Small Voice・四部合唱・降 D 大調・純人聲",
    "file": "zhu-sui-ran.json",
    "before": [
-    "主持人開場",
+    "主持人宜武：開場引言",
     "生命故事分享：菁菁"
    ]
   },
@@ -45,6 +45,7 @@
    "sub": "單旋律・C 大調・有吉他和弦・只唱第一、二段",
    "file": "i-came-for-you.json",
    "before": [
+    "主持人宜武：介紹 Steve",
     "詩歌創作分享：Steve"
    ]
   },
@@ -54,6 +55,7 @@
    "sub": "詩篇 92 篇・單旋律・C 大調",
    "file": "zui-hao-de-mei-shi.json",
    "before": [
+    "主持人宜武：介紹娃娃",
     "詩歌創作分享：娃娃（金智娟）"
    ]
   },
@@ -63,6 +65,7 @@
    "sub": "I Really Love To Be With You・主旋律＋兩部和聲・降 B 大調",
    "file": "i-really-love-to-be-with-you.json",
    "before": [
+    "主持人宜武：簡短總結",
     "信息短講：Kevin 牧師"
    ]
   },
@@ -73,6 +76,7 @@
    "file": "o-holy-night.json",
    "spare": true,
    "before": [
+    "主持人宜武：結束",
     "備用歌（需要時才唱）"
    ]
   },
